@@ -104,7 +104,7 @@ mod tests {
         assert!(q.get("romaji").is_none() && q.get("correct").is_none());
         for n in 0..10 {
             let r = &ask(json!({"cmd": "answer", "choice": 0}))["ok"];
-            assert!(r["item"]["polite_romaji"].is_string());
+            assert_eq!(r["item"]["polite_romaji"].is_string(), n >= 5);
             assert_eq!(ask(json!({"cmd": "next"}))["ok"].is_object(), n < 9);
         }
         assert_eq!(ask(json!({"cmd": "summary"}))["ok"]["total"], 10);

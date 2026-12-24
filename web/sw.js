@@ -1,6 +1,6 @@
 // Network first, so updates show at once; the cached copy is used offline.
 const CACHE = 'rian-v1';
-const FILES = ['./', 'style.css', 'app.js', 'ri_an.wasm', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'style.css', 'app.js', 'ri_an.wasm', 'fonts/anuphan-thai.woff2', 'fonts/anuphan-latin.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

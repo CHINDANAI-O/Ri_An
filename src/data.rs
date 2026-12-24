@@ -20,8 +20,11 @@ pub struct Item {
     pub group: String,
     pub jp: String,
     pub romaji: String,
-    pub polite: String,
-    pub polite_romaji: String,
+    /// Polite form: sentences only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub polite: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub polite_romaji: Option<String>,
     pub th: String,
 }
 
@@ -74,12 +77,19 @@ mod tests {
                 assert!(jp.insert(&i.jp), "duplicate jp {}", i.jp);
                 assert!(th.insert(&i.th), "duplicate th {}", i.th);
                 assert!(["N5", "N4", "N3"].contains(&i.level.as_str()), "{}", i.id);
-                for f in [&i.romaji, &i.polite, &i.polite_romaji, &i.th, &i.group] {
+                for f in [&i.romaji, &i.th, &i.group] {
                     assert!(!f.trim().is_empty(), "empty field in {}", i.id);
                 }
-                assert!(i.romaji.is_ascii() && i.polite_romaji.is_ascii(), "{}", i.id);
+                assert!(i.romaji.is_ascii(), "{}", i.id);
                 assert!(!i.th.is_ascii(), "{}", i.id);
-                assert_ne!(i.jp, i.polite, "{}", i.id);
+                match (kind, &i.polite, &i.polite_romaji) {
+                    (Kind::Word, None, None) => {}
+                    (Kind::Sentence, Some(p), Some(r)) => {
+                        assert!(!p.is_empty() && *p != i.jp, "{}", i.id);
+                        assert!(!r.is_empty() && r.is_ascii(), "{}", i.id);
+                    }
+                    _ => panic!("only sentences have a polite form: {}", i.id),
+                }
             }
         }
     }

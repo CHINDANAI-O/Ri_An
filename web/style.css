@@ -1,5 +1,16 @@
+@font-face {
+  font-family: "Anuphan"; font-weight: 100 700; font-display: swap;
+  src: url("fonts/anuphan-thai.woff2") format("woff2");
+  unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Anuphan"; font-weight: 100 700; font-display: swap;
+  src: url("fonts/anuphan-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
 :root {
-  --sans: "Noto Sans Thai", "Sukhumvit Set", "Leelawadee UI", system-ui, sans-serif;
+  --sans: "Anuphan", "Noto Sans Thai", "Sukhumvit Set", system-ui, sans-serif;
   --jp: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", sans-serif;
   --body: var(--sans);
   --radius: 14px;
@@ -24,7 +35,7 @@
   --text: #3a2a1a; --muted: #69512f;
   --accent: #8f2f1e; --on-accent: #fbf3df;
   --good: #405c22; --bad: #8f2f1e;
-  --body: Georgia, "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
+  --body: Georgia, "Anuphan", "Noto Sans Thai", serif;
   --jp: "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", "Yu Mincho", serif;
   --radius: 3px;
 }

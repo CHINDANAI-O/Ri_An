@@ -99,7 +99,7 @@ function bookmarkButton(item, onChange) {
 const ja = (tag, text, props = {}) => h(tag, { lang: 'ja', ...props }, text);
 const facts = (item) => h('dl', { class: 'facts' },
   h('div', {}, h('dt', {}, 'Romaji'), h('dd', {}, item.romaji)),
-  h('div', {}, h('dt', {}, 'รูปสุภาพ'), ja('dd', item.polite), h('dd', {}, item.polite_romaji)),
+  item.polite && h('div', {}, h('dt', {}, 'รูปสุภาพ'), ja('dd', item.polite), h('dd', {}, item.polite_romaji)),
   h('div', {}, h('dt', {}, 'คำแปล'), h('dd', {}, item.th)));
 const itemRow = (item, onChange) => h('li', {},
   h('details', {}, h('summary', {}, ja('strong', item.jp), h('span', {}, `${item.level}, แตะเพื่อดูเฉลย`)), facts(item)),
