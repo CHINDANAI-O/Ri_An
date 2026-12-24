@@ -1,5 +1,6 @@
 //! The built-in word and sentence bank.
 
+use crate::romaji;
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
@@ -19,11 +20,15 @@ pub struct Item {
     #[serde(skip_serializing)]
     pub group: String,
     pub jp: String,
+    #[serde(serialize_with = "romaji::serialize")]
     pub romaji: String,
     /// Polite form: sentences only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub polite: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "romaji::serialize_opt"
+    )]
     pub polite_romaji: Option<String>,
     pub th: String,
 }

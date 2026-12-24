@@ -5,6 +5,7 @@
 
 mod data;
 mod quiz;
+mod romaji;
 
 use data::{bank, Item, Kind};
 use quiz::Quiz;
@@ -104,12 +105,13 @@ mod tests {
         assert!(q.get("romaji").is_none() && q.get("correct").is_none());
         for n in 0..10 {
             let r = &ask(json!({"cmd": "answer", "choice": 0}))["ok"];
-            assert_eq!(r["item"]["polite_romaji"].is_string(), n >= 5);
+            assert_eq!(r["item"]["polite_romaji"].is_array(), n >= 5);
             assert_eq!(ask(json!({"cmd": "next"}))["ok"].is_object(), n < 9);
         }
         assert_eq!(ask(json!({"cmd": "summary"}))["ok"]["total"], 10);
         let items = ask(json!({"cmd": "items", "ids": ["w-taberu", "gone", "s-gohan-wo-taberu"]}));
         assert_eq!(items["ok"].as_array().unwrap().len(), 2);
+        assert_eq!(items["ok"][0]["romaji"], json!(["ta be ru"]));
         assert_eq!(items["ok"][1]["kind"], "sentence");
         assert!(ask(json!({"cmd": "nonsense"}))["error"].is_string());
     }

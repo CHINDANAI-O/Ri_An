@@ -6,7 +6,7 @@ const $status = document.getElementById('status');
 // ---------- Rust bridge ----------
 let wasm;
 async function loadEngine() {
-  const res = await fetch('ri_an.wasm');
+  const res = await fetch('ri_an.wasm', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`ri_an.wasm: ${res.status}`);
   wasm = (await WebAssembly.instantiate(await res.arrayBuffer())).instance.exports;
 }
@@ -32,11 +32,10 @@ const store = {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: keep in memory */ }
   },
 };
-let name = String(store.get('rian.name', ''));
 const saved = store.get('rian.bookmarks', []);
 let bookmarks = Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
 
-const THEMES = { dark: ['Dark', '#131a27'], light: ['Light', '#f3f6fa'], vintage: ['Vintage', '#e8d9b8'] };
+const THEMES = { dark: ['Dark', '#0f1830'], light: ['Light', '#eef5fb'], vintage: ['Vintage', '#ead9b5'] };
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name=theme-color]').content = THEMES[theme][1];
@@ -97,46 +96,51 @@ function bookmarkButton(item, onChange) {
   return btn;
 }
 const ja = (tag, text, props = {}) => h(tag, { lang: 'ja', ...props }, text);
+// Rust sends one string per word ("ta be ru"); words get a wider gap than syllables.
+const romaji = (words, cls) => h('dd', { class: `romaji ${cls ?? ''}` },
+  words.flatMap((w, i) => (i ? [' ', h('span', {}, w)] : [h('span', {}, w)])));
+// Keep ๆ on the same line as the word it repeats.
+const thai = (text) => text.replaceAll(' ๆ', '\u00a0ๆ');
 const facts = (item) => h('dl', { class: 'facts' },
-  h('div', {}, h('dt', {}, 'Romaji'), h('dd', {}, item.romaji)),
-  item.polite && h('div', {}, h('dt', {}, 'รูปสุภาพ'), ja('dd', item.polite), h('dd', {}, item.polite_romaji)),
-  h('div', {}, h('dt', {}, 'คำแปล'), h('dd', {}, item.th)));
+  h('div', {}, h('dt', {}, 'Romaji'), romaji(item.romaji)),
+  item.polite && h('div', {}, h('dt', {}, 'รูปสุภาพ'), ja('dd', item.polite), romaji(item.polite_romaji, 'sub')),
+  h('div', {}, h('dt', {}, 'คำแปล'), h('dd', {}, thai(item.th))));
 const itemRow = (item, onChange) => h('li', {},
   h('details', {}, h('summary', {}, ja('strong', item.jp), h('span', {}, `${item.level}, แตะเพื่อดูเฉลย`)), facts(item)),
   bookmarkButton(item, onChange));
 
 // ---------- Screens ----------
-function home() {
-  const error = h('p', { class: 'error', id: 'name-error', role: 'alert' });
-  const input = h('input', {
-    id: 'name', name: 'name', maxlength: 24, autocomplete: 'nickname', enterkeyhint: 'go',
-    'aria-describedby': 'name-error', value: name, oninput: () => { error.textContent = ''; },
-  });
-  const form = h('form', {
-    class: 'stack',
-    onsubmit: (e) => {
-      e.preventDefault();
-      const value = input.value.trim();
-      if (!value) {
-        error.textContent = 'ใส่ชื่อก่อนเริ่มนะ';
-        input.focus();
-        return;
+// Moon or sun, Fuji, mist and seigaiha waves; the theme supplies the colours.
+function scene() {
+  const waves = [];
+  for (let row = 0; row < 6; row++) {
+    for (let x = row % 2 ? 0 : 22; x <= 422; x += 44) {
+      for (const [i, r] of [22, 16, 10, 4].entries()) {
+        waves.push(`<circle cx="${x}" cy="${236 + row * 11}" r="${r}" class="${i % 2 ? 'foam' : 'wave'}"/>`);
       }
-      name = value;
-      store.set('rian.name', name);
-      startRound();
-    },
-  },
-  h('div', { class: 'field' }, h('label', { for: 'name' }, 'ชื่อของคุณ'), input, error),
-  h('button', { class: 'btn primary' }, 'Start'),
-  h('button', { class: 'btn', type: 'button', onclick: () => bookmarkScreen() }, `Bookmark (${bookmarks.length})`));
+    }
+  }
+  const el = h('div', { class: 'scene', 'aria-hidden': 'true' });
+  el.innerHTML = `<svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMax slice">
+    <circle cx="256" cy="84" r="50" class="disc"/>
+    <path class="mist" d="M20 74h96M52 88h112M300 62h84M262 76h70"/>
+    <path class="fuji" d="M-10 240C70 214 122 158 158 118q6-6 13-3l9 3 9-3q7-3 13 3c36 40 96 96 208 122z"/>
+    <path class="snow" d="M128 150c12-12 22-23 30-32q6-6 13-3l9 3 9-3q7-3 13 3c8 9 18 20 29 31l-15-4-11 13-13-12-13 15-12-15-13 11-9-11z"/>
+    <path class="mist" d="M-10 190h120M40 204h110M262 186h150M236 200h96"/>
+    ${waves.join('')}
+  </svg>`;
+  return el;
+}
 
+function home() {
   show(h('div', { class: 'home' },
+    scene(),
     h('header', { class: 'brand' },
-      ja('div', 'リアン', { class: 'seal', 'aria-hidden': 'true' }),
-      h('div', {}, h('h1', { tabindex: -1, 'data-focus': true }, 'Ri An'),
-        h('p', {}, 'ทายคำศัพท์ 5 ข้อ และประโยค 5 ข้อ ระดับ N5\u2060–\u2060N3'))),
-    form,
+      h('h1', { tabindex: -1, 'data-focus': true }, 'Ri An ', ja('span', 'リアン')),
+      h('p', {}, 'ทายคำศัพท์ 5 ข้อ และประโยค 5 ข้อ ระดับ N5\u2060–\u2060N3')),
+    h('div', { class: 'stack' },
+      h('button', { class: 'btn primary', type: 'button', onclick: startRound }, 'Start'),
+      h('button', { class: 'btn', type: 'button', onclick: () => bookmarkScreen() }, `Bookmark (${bookmarks.length})`)),
     segments('ธีม', Object.entries(THEMES).map(([k, [label]]) => [k, label]),
       document.documentElement.dataset.theme, setTheme)));
 }
@@ -152,7 +156,7 @@ function question(q) {
   const cells = Array.from({ length: q.total }, (_, i) =>
     h('i', { class: marks[i] ?? (i === q.number - 1 ? 'now' : null) }));
   const buttons = q.choices.map((text, i) =>
-    h('button', { class: 'choice', type: 'button', onclick: () => answer(i) }, h('span', {}, text)));
+    h('button', { class: 'choice', type: 'button', onclick: () => answer(i) }, h('span', {}, thai(text))));
   const choices = h('div', { class: 'choices' }, buttons);
   const kind = q.kind === 'word' ? 'คำศัพท์' : 'ประโยค';
 
@@ -176,7 +180,7 @@ function question(q) {
         h('p', { class: `verdict ${marks.at(-1)}` }, verdict), bookmarkButton(r.item)),
       facts(r.item));
     choices.after(panel, h('div', { class: 'next' }, next));
-    $status.textContent = `${verdict} ${r.item.romaji} แปลว่า ${r.item.th}`;
+    $status.textContent = `${verdict} ${r.item.romaji.join(' ')} แปลว่า ${r.item.th}`;
     next.focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'nearest' });
   }
@@ -189,8 +193,9 @@ function question(q) {
       }, icon(ICON.close)),
       h('div', { class: 'progress', 'aria-hidden': 'true' }, cells),
       h('span', { class: 'score' }, `${q.number}/${q.total}`)),
-    h('div', { class: 'meta' }, h('span', {}, `${kind}นี้แปลว่าอะไร`), h('span', {}, q.level)),
-    ja('h1', q.jp, { class: `prompt ${q.kind}`, tabindex: -1, 'data-focus': true }),
+    h('div', { class: 'card' },
+      h('div', { class: 'meta' }, h('span', {}, `${kind}นี้แปลว่าอะไร`), h('span', { class: 'level' }, q.level)),
+      ja('h1', q.jp, { class: `prompt ${q.kind}`, tabindex: -1, 'data-focus': true })),
     choices);
 }
 
@@ -200,8 +205,8 @@ function results() {
     : s.score >= 7 ? 'ทำได้ดีมาก' : s.score >= 4 ? 'ทำได้ดี ทบทวนอีกนิด' : 'ค่อย ๆ จำไปทีละคำนะ';
   show(
     h('header', { class: 'result' },
-      h('h1', { tabindex: -1, 'data-focus': true }, `${name} ${praise}`),
-      h('p', { class: 'big' }, String(s.score), h('small', {}, ` / ${s.total}`)),
+      h('p', { class: 'big' }, String(s.score), h('small', {}, `/${s.total}`)),
+      h('h1', { tabindex: -1, 'data-focus': true }, praise),
       h('p', {}, `คำศัพท์ ${s.words}/${s.per_kind}, ประโยค ${s.sentences}/${s.per_kind}`)),
     s.missed.length > 0 && h('section', {},
       h('h2', { class: 'section-title' }, 'ข้อที่ควรทบทวน'),
@@ -234,6 +239,7 @@ function bookmarkScreen() {
 }
 
 // ---------- Start ----------
+try { localStorage.removeItem('rian.name'); } catch { /* names are no longer used */ }
 setTheme(document.documentElement.dataset.theme);
 try {
   await loadEngine();
