@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ri An (リアン) ฝึกภาษาญี่ปุ่น</title>
+<meta name="description" content="ทายคำศัพท์และประโยคภาษาญี่ปุ่นระดับ N5–N3 รอบละ 10 ข้อ พร้อมคำแปลไทย">
+<meta name="theme-color" content="#131a27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Set the saved theme before first paint so the page does not flash.
+  try {
+    const t = localStorage.getItem('rian.theme');
+    if (['dark', 'light', 'vintage'].includes(t)) document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+</head>
+<body>
+<main id="app"><p class="loading">กำลังโหลด…</p></main>
+<div id="status" class="sr-only" role="status"></div>
+<noscript>เว็บนี้ต้องเปิดใช้ JavaScript</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
