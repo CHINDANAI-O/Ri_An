@@ -126,10 +126,13 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .progress i.now { background: var(--text); }
 .progress i:nth-child(5) { margin-right: 8px; }
 
+/* Centred in the space left; long content simply starts at the top. */
+.middle { margin: auto 0; }
+
 /* Question card, with the scene's moon or sun behind the prompt */
 .card {
   position: relative; isolation: isolate; overflow: hidden; margin-top: 4px; padding: 12px 16px 20px;
-  display: flex; flex-direction: column; height: clamp(168px, 29vh, 250px);
+  display: flex; flex-direction: column; height: clamp(168px, 30vh, 290px);
   background: var(--surface); border-radius: calc(var(--radius) * 1.4);
 }
 .card::before {
@@ -141,7 +144,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .prompt { margin: auto 0; text-align: center; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .prompt.word { font-size: clamp(2.75rem, 15vw, 4.5rem); }
 .prompt.sentence { font-size: clamp(1.45rem, 6.6vw, 2rem); word-break: auto-phrase; }
-.choices { display: grid; gap: 12px; margin-top: 16px; }
+.choices { display: grid; gap: clamp(12px, 1.7vh, 16px); margin-top: clamp(16px, 2.4vh, 22px); }
 .choice {
   display: flex; align-items: center; gap: 12px; min-height: clamp(54px, 7.4vh, 66px); padding: 8px 16px;
   text-align: left; font-size: 1.0625rem; line-height: 1.45;

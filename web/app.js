@@ -161,6 +161,7 @@ function question(q) {
   const kind = q.kind === 'word' ? 'คำศัพท์' : 'ประโยค';
 
   function answer(picked) {
+    const top = play.offsetTop;
     const r = rust('answer', { choice: picked });
     marks.push(r.is_correct ? 'good' : 'bad');
     cells[q.number - 1].className = marks.at(-1);
@@ -180,10 +181,21 @@ function question(q) {
         h('p', { class: `verdict ${marks.at(-1)}` }, verdict), bookmarkButton(r.item)),
       facts(r.item));
     choices.after(panel, h('div', { class: 'next' }, next));
+    // Hold the card where it was; move it up only if the answer needs the room.
+    play.style.marginTop = '0';
+    const start = play.offsetTop;
+    const room = $app.clientHeight - parseFloat(getComputedStyle($app).paddingBottom) - start - play.offsetHeight;
+    play.style.marginTop = `${Math.max(0, Math.min(top - start, room))}px`;
     $status.textContent = `${verdict} ${r.item.romaji.join(' ')} แปลว่า ${r.item.th}`;
     next.focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'nearest' });
   }
+
+  const play = h('div', { class: 'middle' },
+    h('div', { class: 'card' },
+      h('div', { class: 'meta' }, h('span', {}, `${kind}นี้แปลว่าอะไร`), h('span', { class: 'level' }, q.level)),
+      ja('h1', q.jp, { class: `prompt ${q.kind}`, tabindex: -1, 'data-focus': true })),
+    choices);
 
   show(
     h('header', { class: 'bar' },
@@ -193,17 +205,14 @@ function question(q) {
       }, icon(ICON.close)),
       h('div', { class: 'progress', 'aria-hidden': 'true' }, cells),
       h('span', { class: 'score' }, `${q.number}/${q.total}`)),
-    h('div', { class: 'card' },
-      h('div', { class: 'meta' }, h('span', {}, `${kind}นี้แปลว่าอะไร`), h('span', { class: 'level' }, q.level)),
-      ja('h1', q.jp, { class: `prompt ${q.kind}`, tabindex: -1, 'data-focus': true })),
-    choices);
+    play);
 }
 
 function results() {
   const s = rust('summary');
   const praise = s.score === s.total ? 'เก่งมาก ถูกทุกข้อเลย'
     : s.score >= 7 ? 'ทำได้ดีมาก' : s.score >= 4 ? 'ทำได้ดี ทบทวนอีกนิด' : 'ค่อย ๆ จำไปทีละคำนะ';
-  show(
+  show(h('div', { class: 'middle' },
     h('header', { class: 'result' },
       h('p', { class: 'big' }, String(s.score), h('small', {}, `/${s.total}`)),
       h('h1', { tabindex: -1, 'data-focus': true }, praise),
@@ -211,9 +220,9 @@ function results() {
     s.missed.length > 0 && h('section', {},
       h('h2', { class: 'section-title' }, 'ข้อที่ควรทบทวน'),
       h('ul', { class: 'list' }, s.missed.map((i) => itemRow(i)))),
-    h('div', { class: 'stack', style: 'margin-top:auto' },
+    h('div', { class: 'stack' },
       h('button', { class: 'btn primary', type: 'button', onclick: startRound }, 'เล่นอีกรอบ'),
-      h('button', { class: 'btn', type: 'button', onclick: home }, 'กลับหน้าแรก')));
+      h('button', { class: 'btn', type: 'button', onclick: home }, 'กลับหน้าแรก'))));
 }
 
 function bookmarkScreen() {
